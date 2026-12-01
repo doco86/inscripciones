@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistema de Inscripciones - CNJCG</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef2f8;color:#1b2a41}
+.center{max-width:420px;margin:40px auto;background:#fff;padding:28px;border-radius:14px;box-shadow:0 4px 18px #0002;text-align:center}
+.center h1{font-size:22px;margin:0}.center h2{font-size:18px;margin:4px 0 16px;color:#1f4e9c}
+.center img{width:160px;margin:10px 0}
+header{background:#1f4e9c;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 20px;flex-wrap:wrap}
+header img{height:48px}header h1{font-size:18px;margin:0;flex:1}
+nav button,header .out{background:#fff2;color:#fff;border:0;padding:9px 16px;border-radius:6px;cursor:pointer;margin-left:6px;font-size:15px}
+nav button.on{background:#fff;color:#1f4e9c;font-weight:600}
+main{max-width:900px;margin:20px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 10px #0002}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #b7c2d6;border-radius:6px;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+h3{color:#1f4e9c;border-bottom:2px solid #1f4e9c33;padding-bottom:4px;margin-top:26px}
+.btn{background:#1f4e9c;color:#fff;border:0;padding:11px 22px;border-radius:7px;font-size:16px;cursor:pointer;margin-top:18px}
+.btn.sec{background:#6b7a90}.msg{margin-top:12px;font-weight:600}.ok{color:#18803a}.err{color:#c0392b}
+.hide{display:none}.radios label{font-weight:400;display:inline-block;margin-right:16px}.radios input{width:auto}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}td,th{border:1px solid #ccd;padding:6px;text-align:left}th{background:#e4ebf7}
+</style></head><body>
+
+<div id="login" class="center">
+ <h1>Sistema de Inscripciones</h1><h2>Colegio Nacional Juan de la Cruz Gaona</h2>
+ <img src="logo.jpg" alt="Insignia del colegio">
+ <label style="text-align:left">Usuario</label><input id="u" autocomplete="username">
+ <label style="text-align:left">Contraseña</label><input id="p" type="password" autocomplete="current-password">
+ <button class="btn" onclick="login()">Ingresar</button><div id="lmsg" class="msg err"></div>
+</div>
+
+<div id="app" class="hide">
+ <header><img src="logo.jpg"><h1>Sistema de Inscripciones – CNJCG</h1>
+  <nav><button id="n1" class="on" onclick="show(1)">Inscripciones</button><button id="n2" onclick="show(2)">Reportes</button></nav>
+  <button class="out" onclick="logout()">Salir</button></header>
+
+ <main id="v1">
+  <h2>Ficha Personal del Alumno</h2>
+  <form id="f" onsubmit="guardar(event)">
+   <label>Fecha</label><input type="date" name="fecha" required>
+   <h3>Datos del alumno</h3>
+   <label>Nombre y Apellido</label><input name="nombre" required>
+   <div class="row"><div><label>Fecha de Nacimiento</label><input type="date" name="nacimiento" id="nac" required oninput="edad.value=calc(this.value)"></div>
+   <div><label>Edad</label><input name="edad" id="edad" readonly></div></div>
+   <label>Número de C.I.</label><input name="ci" required>
+   <label>Dirección</label><input name="direccion" required>
+   <label>Teléfono de contacto en caso de emergencia</label><input name="telEmergencia" required>
+   <h3>Datos Familiares</h3>
+   <label>Nombre de la madre o tutora</label><input name="madre">
+   <div class="row"><div><label>Teléfono</label><input name="madreTel"></div><div><label>Ocupación</label><input name="madreOcup"></div></div>
+   <label>Nombre del padre o tutor</label><input name="padre">
+   <div class="row"><div><label>Teléfono</label><input name="padreTel"></div><div><label>Ocupación</label><input name="padreOcup"></div></div>
+   <h3>Situación Familiar</h3>
+   <div class="radios"><label><input type="radio" name="situacion" value="Vive con los padres" checked> Vive con los padres</label>
+   <label><input type="radio" name="situacion" value="Vive con el padre"> Vive con el padre</label>
+   <label><input type="radio" name="situacion" value="Vive con la madre"> Vive con la madre</label>
+   <label><input type="radio" name="situacion" value="Otros"> Otros</label></div>
+   <label>Otros (especificar)</label><input name="situacionOtros">
+   <h3>Datos Básicos de Salud</h3>
+   <label>Enfermedades importantes</label><input name="enfermedades">
+   <label>Alergias o intolerancias</label><input name="alergias">
+   <label>Tratamientos médicos</label><input name="tratamientos">
+   <h3>Personas autorizadas para recoger al alumno/a</h3>
+   <textarea name="autorizadas" rows="3"></textarea>
+   <h3>Datos de inscripción</h3>
+   <div class="row"><div><label>Curso al cual se inscribe</label><select name="curso" class="cursos" required></select></div>
+   <div><label>Condición al momento de inscripción</label><select name="condicion" required><option value="">Seleccione…</option><option>con materias pendientes</option><option>sin materias pendientes</option></select></div></div>
+   <button class="btn">Guardar inscripción</button><div id="fmsg" class="msg"></div>
+  </form>
+ </main>
+
+ <main id="v2" class="hide">
+  <h2>Reportes</h2>
+  <h3>Inscripciones por Curso</h3>
+  <label>Curso</label><select id="rc" class="cursos"></select>
+  <button class="btn" onclick="repCurso()">Generar PDF</button>
+  <h3>Fichas de Alumnos</h3>
+  <div class="row"><div><label>Curso</label><select id="fc" class="cursos" onchange="llenarAl()"></select></div>
+  <div><label>Alumno</label><select id="fa"></select></div></div>
+  <button class="btn" onclick="ficha()">Generar Ficha PDF</button>
+  <div id="rmsg" class="msg err"></div>
+ </main>
+</div>
+
+<script>
+const CURSOS=["7mo","8vo","9no","1° BTC","2° BTC","3° BTC","1° Letras","2° Letras","3° Letras","1° Sociales","2° Sociales","3° Sociales"];
+const API="/.netlify/functions/api";let token=sessionStorage.getItem("tk"),datos=[],logoURL=null;
+const $=i=>document.getElementById(i);
+document.querySelectorAll(".cursos").forEach(s=>s.innerHTML='<option value="">Seleccione…</option>'+CURSOS.map(c=>`<option>${c}</option>`).join(""));
+async function api(a,body){const r=await fetch(`${API}?action=${a}`,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});
+ if(r.status==401&&a!="login"){logout();throw new Error("Sesión expirada")}const j=await r.json();if(!r.ok)throw new Error(j.error||"Error");return j}
+async function login(){try{const r=await api("login",{usuario:$("u").value.trim(),clave:$("p").value});token=r.token;sessionStorage.setItem("tk",token);enter()}catch(e){$("lmsg").textContent=e.message}}
+function enter(){$("login").classList.add("hide");$("app").classList.remove("hide")}
+function logout(){sessionStorage.removeItem("tk");token=null;location.reload()}
+if(token)enter();
+function show(n){[1,2].forEach(i=>{$("v"+i).classList.toggle("hide",i!=n);$("n"+i).classList.toggle("on",i==n)});if(n==2)cargar()}
+function calc(v){if(!v)return"";const n=new Date(v),h=new Date();let e=h.getFullYear()-n.getFullYear();const m=h.getMonth()-n.getMonth();if(m<0||(m==0&&h.getDate()<n.getDate()))e--;return e}
+function fdate(v){if(!v)return"";const[a,m,d]=v.split("-");return `${d}/${m}/${a}`}
+async function cargar(){try{datos=await api("list");llenarAl()}catch(e){$("rmsg").textContent=e.message}}
+function llenarAl(){const c=$("fc").value;$("fa").innerHTML=datos.filter(d=>d.curso==c).map(d=>`<option value="${d.id}">${d.nombre}</option>`).join("")||'<option value="">Sin inscriptos</option>'}
+async function guardar(e){e.preventDefault();const o=Object.fromEntries(new FormData($("f")));o.edad=calc(o.nacimiento);const m=$("fmsg");
+ try{await api("save",o);m.className="msg ok";m.textContent="Inscripción guardada correctamente.";$("f").reset();$("edad").value=""}catch(x){m.className="msg err";m.textContent=x.message}}
+async function getLogo(){if(logoURL)return logoURL;const b=await (await fetch("logo.jpg")).blob();return logoURL=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
+async function encabezado(doc,sub){const l=await getLogo(),w=doc.internal.pageSize.getWidth();doc.addImage(l,"JPEG",14,10,24,24);
+ doc.setFont("helvetica","bold").setFontSize(15).text("Colegio Nacional Juan de la Cruz Gaona",44,20);doc.setFontSize(12).setFont("helvetica","normal").text(sub,44,28);doc.line(14,38,w-14,38)}
+async function repCurso(){await cargar();const c=$("rc").value;if(!c){$("rmsg").textContent="Seleccione un curso.";return}$("rmsg").textContent="";
+ const L=datos.filter(d=>d.curso==c).sort((a,b)=>a.nombre.localeCompare(b.nombre));const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"landscape"});
+ await encabezado(doc,`Inscripciones por Curso: ${c}  (Total: ${L.length})`);
+ doc.autoTable({startY:44,head:[["N°","Nombres y Apellidos","Fecha de Nac.","Edad","N° de C.I.","Dirección","Tel. de Emergencia"]],
+ body:L.map((d,i)=>[i+1,d.nombre,fdate(d.nacimiento),calc(d.nacimiento),d.ci,d.direccion,d.telEmergencia]),headStyles:{fillColor:[31,78,156]},styles:{fontSize:10}});
+ doc.save(`Inscripciones_${c.replace(/[^\w]/g,"_")}.pdf`)}
+async function ficha(){await cargar();const d=datos.find(x=>x.id==$("fa").value);if(!d){$("rmsg").textContent="Seleccione un alumno.";return}$("rmsg").textContent="";
+ const{jsPDF}=window.jspdf;const doc=new jsPDF();await encabezado(doc,"Ficha Personal del Alumno");let y=50;
+ const sec=t=>{y+=4;doc.setFont("helvetica","bold").setFontSize(12).setTextColor(31,78,156).text(t,14,y);doc.setTextColor(0);y+=7};
+ const ln=(a,b,x=14,w=182)=>{doc.setFont("helvetica","bold").setFontSize(10.5).text(a+":",x,y);const t=doc.splitTextToSize(String(b||"-"),w-doc.getTextWidth(a+": ")-2);doc.setFont("helvetica","normal").text(t,x+doc.getTextWidth(a+": ")+1,y);y+=6*t.length};
+ doc.setFont("helvetica","normal").setFontSize(10).text("Fecha: "+fdate(d.fecha),196,46,{align:"right"});
+ ln("Nombre y Apellido",d.nombre);ln("Fecha de Nacimiento",fdate(d.nacimiento));y-=6;doc.setFont("helvetica","bold").text("Edad:",120,y);doc.setFont("helvetica","normal").text(String(calc(d.nacimiento)),133,y);y+=6;
+ ln("Número de C.I.",d.ci);ln("Dirección",d.direccion);ln("Teléfono de emergencia",d.telEmergencia);
+ ln("Curso",d.curso);ln("Condición",d.condicion);
+ sec("Datos Familiares");ln("Madre o tutora",d.madre);ln("Teléfono",d.madreTel);ln("Ocupación",d.madreOcup);ln("Padre o tutor",d.padre);ln("Teléfono",d.padreTel);ln("Ocupación",d.padreOcup);
+ sec("Situación Familiar");ln("Situación",d.situacion+(d.situacion=="Otros"&&d.situacionOtros?": "+d.situacionOtros:""));
+ sec("Datos Básicos de Salud");ln("Enfermedades importantes",d.enfermedades);ln("Alergias o intolerancias",d.alergias);ln("Tratamientos médicos",d.tratamientos);
+ sec("Personas autorizadas para recoger al alumno/a");ln("Autorizadas",d.autorizadas);
+ y=Math.max(y+25,255);doc.line(70,y,140,y);doc.setFont("helvetica","normal").text("Firma del Padre o Tutor",105,y+6,{align:"center"});
+ doc.save(`Ficha_${d.nombre.replace(/\s+/g,"_")}.pdf`)}
+</script></body></html>
